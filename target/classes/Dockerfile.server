@@ -1,0 +1,11 @@
+FROM openjdk:21-jre-slim
+WORKDIR /app
+RUN mkdir -p /app/store /app/log
+COPY target/fix-market-data-poc-1.0.0-SNAPSHOT.jar app.jar
+COPY server.cfg /app/server.cfg
+EXPOSE 9876
+ENV JAVA_OPTS="-Xmx512m -Xms256m"
+ENV SPRING_PROFILES_ACTIVE=server
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -Dspring.profiles.active=server -jar app.jar"]
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+  CMD netstat -ln | grep :9876 || exit 1

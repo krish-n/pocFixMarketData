@@ -1,0 +1,21 @@
+FROM openjdk:21-jre-slim
+
+WORKDIR /app
+
+RUN mkdir -p /app/store /app/log
+
+COPY target/fix-market-data-poc-1.0.0-SNAPSHOT.jar app.jar
+
+COPY client.cfg /app/client.cfg
+
+ENV JAVA_OPTS="-Xmx512m -Xms256m"
+
+ENV SPRING_PROFILES_ACTIVE=client
+
+ENV SPRING_DATASOURCE_URL=jdbc:postgresql://aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres?sslmode=require
+ENV SPRING_DATASOURCE_USERNAME=postgres.lmirklltodkwazqkryno
+ENV SPRING_DATASOURCE_PASSWORD=Thi$$is@SimplePOC
+
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -Dspring.profiles.active=client -jar app.jar"]
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+  CMD ps aux | grep java || exit 1
